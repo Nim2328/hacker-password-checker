@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hacker Password Strength Checker</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Courier New', monospace;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+      overflow: hidden;
+      color: #00ff88;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    .container {
+      width: 420px;
+      padding: 35px;
+      background: rgba(0, 0, 0, 0.85);
+      border: 2px solid #00ff88;
+      border-radius: 15px;
+      box-shadow: 0 0 25px #00ff88;
+      text-align: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .title {
+      font-size: 28px;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px #00ff88;
+    }
+
+    .subtitle {
+      color: #8affc1;
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+
+    .input-box {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      background: #001a0d;
+      border: 2px solid #00ff88;
+      border-radius: 10px;
+      outline: none;
+      color: #00ff88;
+      font-size: 16px;
+    }
+
+    input::placeholder {
+      color: #66ffb3;
+    }
+
+    .toggle-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #00ff88;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .strength-bar {
+      width: 100%;
+      height: 14px;
+      background: #022b16;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 15px;
+      border: 1px solid #00ff88;
+    }
+
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      transition: 0.4s ease;
+    }
+
+    .strength-text {
+      margin-top: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      text-shadow: 0 0 10px currentColor;
+    }
+
+    .tips {
+      margin-top: 20px;
+      text-align: left;
+      font-size: 14px;
+      color: #9dffca;
+      line-height: 1.7;
+    }
+
+    .footer {
+      margin-top: 25px;
+      color: #55c78f;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="matrix"></canvas>
+
+  <div class="container">
+    <h1 class="title">🔐 PASSWORD CHECKER</h1>
+    <p class="subtitle">Cyber Security Password Analyzer</p>
+
+    <div class="input-box">
+      <input type="password" id="password" placeholder="Enter Secure Password">
+      <button class="toggle-btn" onclick="togglePassword()">SHOW</button>
+    </div>
+
+    <div class="strength-bar">
+      <div class="strength-fill" id="strengthFill"></div>
+    </div>
+
+    <div class="strength-text" id="strengthText">Waiting...</div>
+
+    <div class="tips" id="tips">
+      Start typing your password...
+    </div>
+
+    <div class="footer">
+      Developed by Nirmal 👨‍💻
+    </div>
+  </div>
+
+  <script>
+    const password = document.getElementById('password');
+    const strengthFill = document.getElementById('strengthFill');
+    const strengthText = document.getElementById('strengthText');
+    const tips = document.getElementById('tips');
+
+    password.addEventListener('input', checkPassword);
+
+    function checkPassword() {
+      const value = password.value;
+      let strength = 0;
+      let feedback = [];
+
+      if (value.length >= 8) strength++;
+      else feedback.push('• Minimum 8 characters');
+
+      if (/[A-Z]/.test(value)) strength++;
+      else feedback.push('• Add uppercase letters');
+
+      if (/[a-z]/.test(value)) strength++;
+      else feedback.push('• Add lowercase letters');
+
+      if (/[0-9]/.test(value)) strength++;
+      else feedback.push('• Include numbers');
+
+      if (/[!@#$%^&*]/.test(value)) strength++;
+      else feedback.push('• Add special characters');
+
+      strengthFill.style.width = (strength * 20) + '%';
+
+      if (strength <= 2) {
+        strengthFill.style.background = 'red';
+        strengthText.innerText = 'WEAK PASSWORD';
+        strengthText.style.color = 'red';
+      } else if (strength <= 4) {
+        strengthFill.style.background = 'orange';
+        strengthText.innerText = 'MEDIUM PASSWORD';
+        strengthText.style.color = 'orange';
+      } else {
+        strengthFill.style.background = '#00ff88';
+        strengthText.innerText = 'STRONG PASSWORD';
+        strengthText.style.color = '#00ff88';
+      }
+
+      tips.innerHTML = feedback.length > 0
+        ? feedback.join('<br>')
+        : '✅ Excellent Password Security';
+    }
+
+    function togglePassword() {
+      password.type = password.type === 'password' ? 'text' : 'password';
+    }
+
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+
+    const letters = '01ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+
+    const drops = [];
+
+    for (let i = 0; i < columns; i++) {
+      drops[i] = 1;
+    }
+
+    function draw() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#00ff88';
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+
+        drops[i]++;
+      }
+    }
+
+    setInterval(draw, 35);
+  </script>
+
+</body>
+</html>
